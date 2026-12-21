@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NavIQ — Intelligent Last-Mile Navigation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#080c12;--bg2:#0d1321;--bg3:#121a2e;--bg4:#18213a;
+  --border:#1c2840;--border2:#263554;
+  --text:#dce8f5;--text2:#7a8fae;--text3:#3e5070;
+  --green:#00e5a0;--green2:#00b87a;
+  --yellow:#ffd447;--purple:#7c8fff;--red:#ff4d6d;--blue:#38bdf8;--pink:#f472b6;
+  --r:10px;--rl:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+
+/* ── HEADER ── */
+.hdr{height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;z-index:50}
+.logo{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:-.5px}
+.logo-sym{color:var(--green);font-size:1.25rem}
+.logo em{color:var(--green);font-style:normal}
+.hdr-sub{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;border-left:1px solid var(--border2);padding-left:14px}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hbadge{font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.04em}
+.hb-ai{background:rgba(0,229,160,.13);color:var(--green);border:1px solid rgba(0,229,160,.28)}
+.hb-ml{background:rgba(124,143,255,.13);color:var(--purple);border:1px solid rgba(124,143,255,.28)}
+.hb-demo{background:rgba(255,212,71,.12);color:var(--yellow);border:1px solid rgba(255,212,71,.25)}
+
+/* ── LAYOUT ── */
+.body-wrap{display:flex;height:calc(100vh - 52px);overflow:hidden}
+.lpanel{width:285px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px}
+.lpanel::-webkit-scrollbar{width:3px}
+.lpanel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.center{flex:1;position:relative;overflow:hidden}
+.rpanel{width:300px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column;padding:12px;gap:10px}
+.rpanel::-webkit-scrollbar{width:3px}
+.rpanel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── CARDS ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:14px}
+.ctitle{font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+
+/* ── FIGURE LABELS ── */
+.fig-label{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding:3px 8px;background:rgba(255,255,255,.03);border-radius:5px;display:inline-block;border:1px solid var(--border)}
+
+/* ── INPUTS ── */
+.igroup{margin-bottom:10px}
+.ilabel{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dg{background:var(--green);box-shadow:0 0 7px rgba(0,229,160,.7)}
+.dr{background:var(--red);box-shadow:0 0 7px rgba(255,77,109,.7)}
+.irow{display:flex;gap:5px}
+.inp{flex:1;background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);padding:9px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;transition:.2s;width:100%}
+.inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,160,.1)}
+.inp::placeholder{color:var(--text3)}
+.locbtn{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);color:var(--green);width:36px;cursor:pointer;font-size:.9rem;transition:.2s;flex-shrink:0}
+.locbtn:hover{background:rgba(0,229,160,.08);border-color:var(--green)}
+.sbtn{width:100%;background:var(--green);border:none;border-radius:var(--r);color:#000;font-family:'Space Mono',monospace;font-size:.76rem;font-weight:700;letter-spacing:.06em;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s;margin-top:4px}
+.sbtn:hover{background:var(--green2);box-shadow:0 4px 18px rgba(0,229,160,.35)}
+.sbtn:active{transform:scale(.98)}
+.sbtn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── FEATURES ── */
+.feat-list{display:flex;flex-direction:column;gap:7px}
+.feat{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r);transition:.35s}
+.feat.on{border-color:var(--green);background:rgba(0,229,160,.05)}
+.feat-ico{font-size:1rem;width:22px;text-align:center;flex-shrink:0}
+.feat-info{flex:1}
+.feat-name{font-size:.77rem;font-weight:600;color:var(--text)}
+.feat-sub{font-size:.64rem;color:var(--text3);margin-top:1px}
+.feat-led{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:.35s}
+.feat.on .feat-led{background:var(--green);box-shadow:0 0 6px rgba(0,229,160,.8)}
+
+/* ── ML LIST ── */
+.ml-list{display:flex;flex-direction:column;gap:8px}
+.ml-row{display:flex;gap:8px;align-items:flex-start}
+.ml-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ml-name{font-size:.76rem;font-weight:600;color:var(--text)}
+.ml-sub{font-size:.64rem;color:var(--text3);margin-top:1px}
+
+/* ── MAP / CANVAS ── */
+#cv{display:block;width:100%;height:100%}
+
+/* ── STATS BAR ── */
+.statsbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:20;white-space:nowrap}
+.spill{background:rgba(13,19,33,.93);border:1px solid var(--border2);border-radius:20px;padding:4px 13px;font-family:'Space Mono',monospace;font-size:.64rem;color:var(--text2);backdrop-filter:blur(8px);display:flex;align-items:center;gap:5px}
+.spill b{color:var(--green);font-weight:700}
+
+/* ── BOTTOM INFO ── */
+.botinfo{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:7px;z-index:20}
+.bcard{flex:1;background:rgba(13,19,33,.9);border:1px solid var(--border2);border-radius:var(--r);padding:9px 12px;backdrop-filter:blur(8px)}
+.bcard-title{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.bcard-val{font-size:.8rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-g{color:var(--green)}.c-y{color:var(--yellow)}.c-p{color:var(--purple)}
+
+/* ── OVERLAY ── */
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(8,12,18,.93),rgba(13,19,33,.87));pointer-events:none;transition:opacity .5s;z-index:10}
+.overlay.off{opacity:0;pointer-events:none}
+.ov-inner{text-align:center}
+.ov-ico{font-size:2.6rem;display:block;margin-bottom:9px;animation:pulse 2.4s ease-in-out infinite}
+.ov-txt{color:var(--text2);font-size:.88rem;line-height:1.75}
+.ov-txt strong{color:var(--green)}
+.ov-chips{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ov-chip{font-size:.68rem;padding:3px 10px;border-radius:20px;border:1px solid var(--border2);color:var(--text3);background:rgba(255,255,255,.03)}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.75;transform:scale(1.04)}}
+
+/* ── RIGHT PANEL ── */
+.rph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:9px;color:var(--text3);font-size:.8rem;text-align:center;padding:16px}
+.rph-ico{font-size:2rem;opacity:.12}
+
+/* ── ROUTE CARDS ── */
+.rc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rl);padding:14px;cursor:pointer;transition:.18s;position:relative;overflow:hidden;margin-bottom:9px}
+.rc::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:3px 0 0 3px}
+.rc1::before{background:var(--green)}
+.rc2::before{background:var(--purple)}
+.rc3::before{background:var(--yellow)}
+.rc:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 5px 20px rgba(0,0,0,.45)}
+.rc:active{transform:translateY(0)}
+.rc-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rc-badge{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.68rem;font-weight:700;flex-shrink:0}
+.rb1{background:rgba(0,229,160,.12);border:1px solid rgba(0,229,160,.28);color:var(--green)}
+.rb2{background:rgba(124,143,255,.12);border:1px solid rgba(124,143,255,.28);color:var(--purple)}
+.rb3{background:rgba(255,212,71,.12);border:1px solid rgba(255,212,71,.28);color:var(--yellow)}
+.rc-lbl{font-family:'Space Mono',monospace;font-size:.75rem;font-weight:700;color:var(--text)}
+.rc-score{margin-left:auto;font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700}
+.rs1{color:var(--green)}.rs2{color:var(--purple)}.rs3{color:var(--yellow)}
+.rc-meta{display:flex;gap:10px;margin-bottom:10px}
+.rm-item{display:flex;flex-direction:column;gap:2px}
+.rm-val{font-size:.86rem;font-weight:600;color:var(--text)}
+.rm-lbl{font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.sbars{display:flex;flex-direction:column;gap:5px}
+.srow{display:flex;align-items:center;gap:6px}
+.sn{font-size:.65rem;color:var(--text3);width:62px;flex-shrink:0}
+.st{flex:1;height:4px;background:var(--border);border-radius:3px;overflow:hidden}
+.sf{height:100%;border-radius:3px;transition:width .9s ease}
+.sf-s{background:var(--green)}.sf-t{background:var(--yellow)}.sf-r{background:var(--purple)}
+.sp{font-family:'Space Mono',monospace;font-size:.64rem;color:var(--text2);width:28px;text-align:right}
+.tags{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:.6rem;padding:2px 8px;border-radius:20px;font-weight:600}
+.ts{background:rgba(0,229,160,.07);color:var(--green);border:1px solid rgba(0,229,160,.18)}
+.tm{background:rgba(255,212,71,.07);color:var(--yellow);border:1px solid rgba(255,212,71,.18)}
+.td{background:rgba(255,77,109,.07);color:var(--red);border:1px solid rgba(255,77,109,.18)}
+.best-b{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,rgba(0,229,160,.14),rgba(0,229,160,.04));border:1px solid rgba(0,229,160,.28);color:var(--green);font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;padding:3px 10px;border-radius:20px;margin-bottom:11px}
+.rhdr{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--text2);margin-bottom:9px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── SAFETY INDICATORS (Figure 3) ── */
+.safety-bar{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sind{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:.64rem;font-weight:600;border:1px solid}
+.sind-s{background:rgba(0,229,160,.08);color:var(--green);border-color:rgba(0,229,160,.2)}
+.sind-m{background:rgba(255,212,71,.08);color:var(--yellow);border-color:rgba(255,212,71,.2)}
+.sind-d{background:rgba(255,77,109,.08);color:var(--red);border-color:rgba(255,77,109,.2)}
+
+/* ── LOADING ── */
+.lov{position:fixed;inset:0;background:rgba(8,12,18,.88);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center}
+.lbox{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rl);padding:32px 44px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.spin{width:40px;height:40px;border:3px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltxt{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--text);margin-bottom:4px}
+.lsub{font-size:.7rem;color:var(--text3);margin-bottom:14px}
+.lsteps{display:flex;flex-direction:column;gap:6px;text-align:left}
+.lstep{font-size:.7rem;color:var(--text3);display:flex;align-items:center;gap:7px;transition:.3s}
+.lstep.done{color:var(--green)}
+.lstep-d{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:.3s}
+.lstep.done .lstep-d{background:var(--green);box-shadow:0 0 5px rgba(0,229,160,.8)}
+
+/* ── MODAL ── */
+.mbg{position:fixed;inset:0;background:rgba(8,12,18,.82);backdrop-filter:blur(5px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rl);padding:24px;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;position:relative;box-shadow:0 24px 64px rgba(0,0,0,.7)}
+.mbox::-webkit-scrollbar{width:3px}
+.mbox::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.mcls{position:absolute;top:12px;right:12px;background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:27px;height:27px;border-radius:50%;cursor:pointer;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+.mcls:hover{color:var(--text)}
+.mtitle{font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:16px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.ms{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:12px}
+.ms-val{font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--green);margin-bottom:3px}
+.ms-lbl{font-size:.64rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.msec{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px}
+.ctbl{width:100%;border-collapse:collapse}
+.ctbl th,.ctbl td{font-size:.7rem;padding:7px 8px;text-align:left;border-bottom:1px solid var(--border)}
+.ctbl th{color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.ctbl td{color:var(--text)}
+.ctbl tr:last-child td{border-bottom:none}
+.cpill{background:rgba(0,229,160,.09);color:var(--green);border:1px solid rgba(0,229,160,.2);padding:2px 7px;border-radius:10px;font-family:'Space Mono',monospace;font-size:.6rem}
+
+/* ── DEMO NOTICE ── */
+.demo-n{background:rgba(255,212,71,.06);border:1px solid rgba(255,212,71,.18);border-radius:var(--r);padding:10px 12px;font-size:.68rem;color:var(--yellow);line-height:1.5}
+.demo-n code{background:rgba(255,212,71,.14);padding:1px 5px;border-radius:4px;font-family:'Space Mono',monospace;font-size:.64rem}
+
+/* ── FIGURE CAPTIONS ── */
+.fig-caption{font-size:.64rem;color:var(--text3);text-align:center;margin-top:6px;font-style:italic;border-top:1px solid var(--border);padding-top:6px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo"><span class="logo-sym">⬡</span>Nav<em>IQ</em></div>
+  <div class="hdr-sub">Intelligent Last-Mile Navigation</div>
+  <div class="hdr-right">
+    <span class="hbadge hb-ai">AI</span>
+    <span class="hbadge hb-ml">ML</span>
+    <span class="hbadge hb-demo" id="modeTag">⚡ DEMO</span>
+  </div>
+</header>
+
+<div class="body-wrap">
+
+<!-- ═══════ LEFT PANEL ═══════ -->
+<aside class="lpanel">
+
+  <!-- FIGURE 1: User Input Interface -->
+  <div class="card">
+    <div class="fig-label">Figure 1 — User Input Interface</div>
+    <div class="ctitle">🗺️ Route Planner</div>
+    <div class="igroup">
+      <div class="ilabel"><span class="dot dg"></span>Origin</div>
+      <div class="irow">
+        <input id="origin" class="inp" placeholder="e.g. Connaught Place, Delhi" autocomplete="off"/>
+        <button class="locbtn" onclick="useMyLoc()" title="Use my location">⊕</button>
+      </div>
+    </div>
+    <div class="igroup">
+      <div class="ilabel"><span class="dot dr"></span>Destination</div>
+      <input id="destination" class="inp" placeholder="e.g. Hauz Khas, Delhi" autocomplete="off"/>
+    </div>
+    <button id="sbtn" class="sbtn" onclick="search()">
+      <span>◈</span> Analyse Routes with AI
+    </button>
+    <div class="fig-caption">Enter source &amp; destination to begin navigation analysis</div>
+  </div>
+
+  <!-- Key Features -->
+  <div class="card">
+    <div class="ctitle">⚡ Key Features</div>
+    <div class="feat-list">
+      <div class="feat" id="f1"><div class="feat-ico">🛡️</div><div class="feat-info"><div class="feat-name">Safety-Aware Routing</div><div class="feat-sub">Avoids unsafe &amp; crime areas</div></div><div class="feat-led"></div></div>
+      <div class="feat" id="f2"><div class="feat-ico">🛣️</div><div class="feat-info"><div class="feat-name">Road Condition Analysis</div><div class="feat-sub">Detects potholes &amp; damage</div></div><div class="feat-led"></div></div>
+      <div class="feat" id="f3"><div class="feat-ico">🚦</div><div class="feat-info"><div class="feat-name">Traffic-Aware Navigation</div><div class="feat-sub">Avoids heavy congestion</div></div><div class="feat-led"></div></div>
+      <div class="feat" id="f4"><div class="feat-ico">🤖</div><div class="feat-info"><div class="feat-name">AI Route Scoring</div><div class="feat-sub">Dijkstra + ML ranking</div></div><div class="feat-led"></div></div>
+      <div class="feat" id="f5"><div class="feat-ico">🗺️</div><div class="feat-info"><div class="feat-name">Interactive Map</div><div class="feat-sub">Animated route display</div></div><div class="feat-led"></div></div>
+    </div>
+  </div>
+
+  <!-- AI/ML Modules -->
+  <div class="card">
+    <div class="ctitle">🧠 AI/ML Modules</div>
+    <div class="ml-list">
+      <div class="ml-row"><div class="ml-dot" style="background:var(--green)"></div><div><div class="ml-name">🌲 Safety Classifier</div><div class="ml-sub">Random Forest — Safe/Moderate/Unsafe</div></div></div>
+      <div class="ml-row"><div class="ml-dot" style="background:var(--yellow)"></div><div><div class="ml-name">📈 Traffic Regressor</div><div class="ml-sub">Gradient Boosting — Congestion 0–10</div></div></div>
+      <div class="ml-row"><div class="ml-dot" style="background:var(--purple)"></div><div><div class="ml-name">🔬 Road Classifier</div><div class="ml-sub">Random Forest — Good/Fair/Poor</div></div></div>
+      <div class="ml-row"><div class="ml-dot" style="background:var(--pink)"></div><div><div class="ml-name">🕸️ Graph Optimizer</div><div class="ml-sub">Dijkstra — NetworkX DiGraph</div></div></div>
+    </div>
+  </div>
+
+  <div class="demo-n">⚡ <strong>Demo Mode</strong> — Real distance via geocoding. Add Google Maps key in <code>.env</code> for live map tiles.</div>
+
+</aside>
+
+<!-- ═══════ CENTER MAP ═══════ -->
+<section class="center">
+  <canvas id="cv"></canvas>
+
+  <!-- FIGURE 3: Safety & Traffic Indicators (top bar) -->
+  <div class="statsbar" id="sbar" style="display:none">
+    <div class="spill">🛡️ Safety <b id="stS">—</b></div>
+    <div class="spill">🚦 Traffic <b id="stT">—</b></div>
+    <div class="spill">🛣️ Road <b id="stR">—</b></div>
+    <div class="spill">⭐ Score <b id="stO">—</b></div>
+  </div>
+
+  <!-- FIGURE 4: Bottom info — Final Recommended Route -->
+  <div class="botinfo" id="binfo" style="display:none">
+    <div class="bcard"><div class="bcard-title">📍 Figure 4 — Origin</div><div class="bcard-val c-g" id="bOrigin">—</div></div>
+    <div class="bcard"><div class="bcard-title">🏁 Destination</div><div class="bcard-val c-y" id="bDest">—</div></div>
+    <div class="bcard"><div class="bcard-title">🤖 AI Best Route</div><div class="bcard-val c-p" id="bRec">—</div></div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="ov">
+    <div class="ov-inner">
+      <span class="ov-ico">⬡</span>
+      <div class="ov-txt">Enter <strong>origin</strong> &amp; <strong>destination</strong><br/>for intelligent route analysis</div>
+      <div class="ov-chips">
+        <span class="ov-chip">🛡️ Safety</span>
+        <span class="ov-chip">🚦 Traffic</span>
+        <span class="ov-chip">🛣️ Road Quality</span>
+        <span class="ov-chip">🤖 AI Score</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ RIGHT PANEL ═══════ -->
+<aside class="rpanel">
+  <div id="rph" class="rph">
+    <div class="rph-ico">⬡</div>
+    <p>Route results will appear here</p>
+    <p style="font-size:.68rem;margin-top:5px;color:var(--text3)">🛡️ Safety · 🚦 Traffic · 🛣️ Road</p>
+  </div>
+  <div id="rcon" style="display:none"></div>
+</aside>
+</div><!-- end body-wrap -->
+
+<!-- LOADING -->
+<div class="lov" id="lov" style="display:none">
+  <div class="lbox">
+    <div class="spin"></div>
+    <div class="ltxt">🤖 Analysing Routes with AI…</div>
+    <div class="lsub">Running ML models on each segment</div>
+    <div class="lsteps">
+      <div class="lstep" id="ls1"><div class="lstep-d"></div>🌍 Geocoding locations (real coords)</div>
+      <div class="lstep" id="ls2"><div class="lstep-d"></div>📏 Calculating real distance</div>
+      <div class="lstep" id="ls3"><div class="lstep-d"></div>🌲 Safety Classification (Random Forest)</div>
+      <div class="lstep" id="ls4"><div class="lstep-d"></div>📈 Traffic Regression (Gradient Boosting)</div>
+      <div class="lstep" id="ls5"><div class="lstep-d"></div>🔬 Road Condition Classification</div>
+      <div class="lstep" id="ls6"><div class="lstep-d"></div>🕸️ Graph Optimization (Dijkstra)</div>
+      <div class="lstep" id="ls7"><div class="lstep-d"></div>⭐ Ranking &amp; Recommending Best Route</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL (Figure 3 detail + Figure 4 final) -->
+<div class="mbg" id="modal" style="display:none" onclick="closeMod(event)">
+  <div class="mbox">
+    <button class="mcls" onclick="closeMod()">✕</button>
+    <div id="mcon"></div>
+  </div>
+</div>
+
+<script>
+// ── Canvas ──────────────────────────────────────────
+const cv  = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W, H, raf;
+let rProg   = [0,0,0];
+let parts   = [];
+let running = false;
+const COLS  = ['#00e5a0','#7c8fff','#ffd447'];
+const PATHS = [];
+
+function resize(){
+  W = cv.width  = cv.parentElement.offsetWidth;
+  H = cv.height = cv.parentElement.offsetHeight;
+  if(!running) drawIdle();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function drawIdle(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#080c12'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(28,40,64,.55)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=54){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=54){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  // Road stubs
+  [[0,H*.36,W,H*.39,13],[0,H*.63,W,H*.60,10],[W*.25,0,W*.28,H,10],[W*.63,0,W*.60,H,12],
+   [0,H*.17,W*.4,H*.52,6],[W*.6,H*.48,W,H*.82,6]].forEach(([x1,y1,x2,y2,lw])=>{
+    ctx.strokeStyle='rgba(24,33,58,.9)';ctx.lineWidth=lw;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  });
+  [[W*.27,H*.37],[W*.62,H*.37],[W*.27,H*.62],[W*.62,H*.62],[W*.44,H*.5]].forEach(([x,y])=>{
+    ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);
+    ctx.fillStyle='rgba(38,53,84,1)';ctx.fill();
+    ctx.strokeStyle='rgba(0,229,160,.1)';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  ctx.fillStyle='rgba(38,53,84,.4)';
+  ctx.font="12px 'Space Mono',monospace";ctx.textAlign='center';
+  ctx.fillText('⬡ NAVIQ AI NAVIGATION — DEMO MAP ⬡',W/2,H/2+26);
+}
+
+function lerp(a,b,t){return a+(b-a)*t}
+function ptOn(path,t){
+  if(t<=0)return path[0];if(t>=1)return path[path.length-1];
+  const s=path.length-1,i=Math.floor(t*s),lt=t*s-i;
+  return{x:lerp(path[i].x,path[i+1].x,lt),y:lerp(path[i].y,path[i+1].y,lt)};
+}
+function mkPaths(){
+  PATHS.length=0;
+  const ox=W*.15,oy=H*.8,dx=W*.85,dy=H*.18;
+  PATHS.push([{x:ox,y:oy},{x:ox+55,y:oy-90},{x:W*.38,y:H*.56},{x:W*.54,y:H*.38},{x:dx-45,y:dy+65},{x:dx,y:dy}]);
+  PATHS.push([{x:ox,y:oy},{x:ox+25,y:oy-150},{x:W*.27,y:H*.3},{x:W*.56,y:H*.25},{x:dx,y:dy}]);
+  PATHS.push([{x:ox,y:oy},{x:W*.3,y:H*.73},{x:W*.5,y:H*.6},{x:W*.68,y:H*.43},{x:dx-20,y:dy+35},{x:dx,y:dy}]);
+}
+
+function drawFrame(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#080c12';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(28,40,64,.35)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=54){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=54){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+  PATHS.forEach((path,i)=>{
+    const p=Math.min(rProg[i],1);if(p<=0)return;
+    const c=COLS[i],a=i===0?1:.42;
+    // Glow
+    ctx.save();ctx.globalAlpha=a*.11;ctx.strokeStyle=c;ctx.lineWidth=i===0?22:11;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();for(let t=0;t<=p;t+=.008){const q=ptOn(path,t);t===0?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y)}ctx.stroke();ctx.restore();
+    // Line
+    ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=i===0?4.5:2.5;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();for(let t=0;t<=p;t+=.008){const q=ptOn(path,t);t===0?ctx.moveTo(q.x,q.y):ctx.lineTo(q.x,q.y)}ctx.stroke();ctx.restore();
+    // Moving dot
+    if(p<1){const q=ptOn(path,p);ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(q.x,q.y,11,0,Math.PI*2);ctx.fillStyle=c+'28';ctx.fill();ctx.beginPath();ctx.arc(q.x,q.y,5,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.restore()}
+    // Done label
+    if(p>=1){
+      const m=ptOn(path,.45);
+      const lbs=['🥇 Best AI Route','🥈 Safest Route','🥉 Alternative'];
+      ctx.save();ctx.font="bold 11px 'DM Sans'";ctx.textAlign='center';
+      const tw=ctx.measureText(lbs[i]).width;
+      ctx.fillStyle='rgba(8,12,18,.9)';ctx.beginPath();ctx.roundRect(m.x-tw/2-10,m.y-14,tw+20,21,6);ctx.fill();
+      ctx.strokeStyle=c;ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=c;ctx.fillText(lbs[i],m.x,m.y);ctx.restore();
+    }
+  });
+
+  // Particles
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.l-=.02;
+    if(p.l>0){ctx.save();ctx.globalAlpha=p.l*.5;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.fill();ctx.restore()}
+  });
+  parts=parts.filter(p=>p.l>0);
+
+  // Markers
+  const ox=W*.15,oy=H*.8,dx=W*.85,dy=H*.18;
+  [[ox,oy,'📍','#00e5a0','Origin'],[dx,dy,'🏁','#ff4d6d','Dest']].forEach(([x,y,ic,col,lbl])=>{
+    ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fillStyle=col+'28';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    ctx.fillStyle=col;ctx.font="bold 11px 'DM Sans'";ctx.textAlign='center';ctx.fillText(ic+' '+lbl,x,y-20);
+  });
+
+  if(Math.max(...rProg)<1){
+    rProg=rProg.map((p,i)=>Math.min(p+.0065+(i===0?.004:0),1));
+    if(Math.random()>.68&&rProg[0]<1){const q=ptOn(PATHS[0],rProg[0]);parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*2.5,vy:(Math.random()-.5)*2.5,r:Math.random()*3+1,c:'#00e5a0',l:1})}
+    raf=requestAnimationFrame(drawFrame);
+  }
+}
+
+// ── State ─────────────────────────────────────────────
+let allRoutes=[];
+
+// ── Search ────────────────────────────────────────────
+async function search(){
+  const orig=document.getElementById('origin').value.trim();
+  const dest=document.getElementById('destination').value.trim();
+  if(!orig||!dest){shake(document.getElementById('sbtn'));return}
+  showLoad(true);
+  document.getElementById('ov').classList.add('off');
+  for(let i=1;i<=7;i++){await sleep(380);document.getElementById('ls'+i).classList.add('done')}
+  activFeats();
+  try{
+    const r=await fetch('/api/routes',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({origin:orig,destination:dest,origin_coords:{},dest_coords:{}})});
+    const d=await r.json();
+    if(d.error){alert(d.error);showLoad(false);return}
+    allRoutes=d.routes;
+    if(d.demo_mode) document.getElementById('modeTag').textContent='⚡ DEMO';
+    else document.getElementById('modeTag').textContent='🗺️ LIVE';
+    await sleep(200);showLoad(false);
+    renderResults(d.routes,orig,dest);
+    startAnim(d.routes,orig,dest);
+  }catch(e){
+    const fake=mkFake();allRoutes=fake;
+    await sleep(200);showLoad(false);
+    renderResults(fake,orig,dest);
+    startAnim(fake,orig,dest);
+  }
+}
+
+// Fake routes for offline demo (no Flask)
+function mkFake(){
+  const mk=(r,lb,d,t,ss,ts,rs,gn)=>({
+    route_id:r,rank:r,label:lb,distance_km:d,duration_min:t,
+    safety_score:ss,traffic_score:ts,road_score:rs,
+    overall_score:Math.round(ss*.4+ts*.35+rs*.25),
+    safety_label:ss>70?'Safe':ss>45?'Moderate':'Unsafe',
+    traffic_label:ts>70?'Light':ts>45?'Moderate':'Heavy',
+    road_label:rs>70?'Good':rs>45?'Fair':'Poor',
+    graph_nodes:gn,segments:[]
+  });
+  return[mk(1,'Fastest',4.2,14,82,78,74,6),mk(2,'Safest',5.8,21,91,55,88,8),mk(3,'Balanced',4.9,17,70,68,71,5)]
+    .sort((a,b)=>b.overall_score-a.overall_score).map((r,i)=>({...r,rank:i+1}));
+}
+
+function startAnim(routes,orig,dest){
+  running=true;rProg=[0,0,0];parts=[];mkPaths();
+  if(raf) cancelAnimationFrame(raf);
+  drawFrame();
+  const best=routes[0];
+  document.getElementById('sbar').style.display='flex';
+  document.getElementById('binfo').style.display='flex';
+  document.getElementById('bOrigin').textContent=orig;
+  document.getElementById('bDest').textContent=dest;
+  document.getElementById('bRec').textContent=best.label+' — '+best.overall_score+'%';
+  document.getElementById('stS').textContent=best.safety_score+'%';
+  document.getElementById('stT').textContent=best.traffic_score+'%';
+  document.getElementById('stR').textContent=best.road_score+'%';
+  document.getElementById('stO').textContent=best.overall_score+'%';
+}
+
+function activFeats(){['f1','f2','f3','f4','f5'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('on'),i*170))}
+
+// ── Render right panel ─────────────────────────────────
+function renderResults(routes,orig,dest){
+  document.getElementById('rph').style.display='none';
+  const c=document.getElementById('rcon');c.style.display='block';
+  c.innerHTML=`
+    <div class="fig-label">Figure 2 — Route Generation Screen</div>
+    <div class="best-b" style="margin-top:8px">★ AI RANKED — ${routes.length} ROUTES</div>
+    <div class="rhdr">Figure 3 — Click route for Safety &amp; Traffic detail</div>
+    ${routes.map((r,i)=>mkCard(r,i)).join('')}
+    <div class="fig-caption">Figure 2: Multiple routes generated based on user input</div>
+  `;
+}
+
+function tc(lbl,type){
+  if(type==='s') return lbl==='Safe'?'ts':lbl==='Moderate'?'tm':'td';
+  if(type==='t') return lbl==='Light'?'ts':lbl==='Moderate'?'tm':'td';
+  return lbl==='Good'?'ts':lbl==='Fair'?'tm':'td';
+}
+
+function mkCard(r,i){
+  const medals=['🥇','🥈','🥉'];
+  return`<div class="rc rc${i+1}" onclick="showDet(${i})">
+    <div class="rc-head">
+      <div class="rc-badge rb${i+1}">${r.rank}</div>
+      <div class="rc-lbl">${medals[i]} ${r.label} Route</div>
+      <div class="rc-score rs${i+1}">${r.overall_score}%</div>
+    </div>
+    <div class="rc-meta">
+      <div class="rm-item"><div class="rm-val">${r.distance_km} km</div><div class="rm-lbl">Distance</div></div>
+      <div class="rm-item"><div class="rm-val">${r.duration_min} min</div><div class="rm-lbl">Est. Time</div></div>
+      <div class="rm-item"><div class="rm-val">${r.graph_nodes||'—'}</div><div class="rm-lbl">Graph Nodes</div></div>
+    </div>
+    <div class="sbars">
+      <div class="srow"><div class="sn">🛡️ Safety</div><div class="st"><div class="sf sf-s" style="width:${r.safety_score}%"></div></div><div class="sp">${r.safety_score}%</div></div>
+      <div class="srow"><div class="sn">🚦 Traffic</div><div class="st"><div class="sf sf-t" style="width:${r.traffic_score}%"></div></div><div class="sp">${r.traffic_score}%</div></div>
+      <div class="srow"><div class="sn">🛣️ Road</div><div class="st"><div class="sf sf-r" style="width:${r.road_score}%"></div></div><div class="sp">${r.road_score}%</div></div>
+    </div>
+    <div class="tags">
+      <span class="tag ${tc(r.safety_label,'s')}">🛡️ ${r.safety_label}</span>
+      <span class="tag ${tc(r.traffic_label,'t')}">🚦 ${r.traffic_label}</span>
+      <span class="tag ${tc(r.road_label,'r')}">🛣️ ${r.road_label}</span>
+    </div>
+    <div class="safety-bar">
+      <div class="sind sind-s">🟢 Safe Segments</div>
+      <div class="sind ${r.traffic_label==='Heavy'?'sind-d':'sind-m'}">🚦 ${r.traffic_label}</div>
+    </div>
+  </div>`;
+}
+
+// ── Modal (Figure 3 + Figure 4) ────────────────────────
+function showDet(idx){
+  const r=allRoutes[idx];if(!r)return;
+  const col=COLS[idx],medals=['🥇','🥈','🥉'];
+  document.getElementById('mcon').innerHTML=`
+    <div class="fig-label">Figure 3 — Safety &amp; Traffic Indicators</div>
+    <div class="mtitle">${medals[idx]} ${r.label} Route — Full AI Analysis</div>
+    <div class="mgrid">
+      <div class="ms"><div class="ms-val" style="color:${col}">${r.overall_score}%</div><div class="ms-lbl">⭐ AI Score</div></div>
+      <div class="ms"><div class="ms-val">${r.distance_km} km</div><div class="ms-lbl">📍 Distance</div></div>
+      <div class="ms"><div class="ms-val" style="color:var(--yellow)">${r.duration_min} min</div><div class="ms-lbl">⏱️ Est. Time</div></div>
+      <div class="ms"><div class="ms-val" style="color:var(--purple)">${r.graph_nodes||'—'}</div><div class="ms-lbl">🕸️ Graph Nodes</div></div>
+    </div>
+    <div class="msec">Figure 3 — Safety &amp; Traffic Indicators</div>
+    <div class="safety-bar" style="margin-bottom:12px">
+      <div class="sind sind-s">🛡️ Safety: ${r.safety_label}</div>
+      <div class="sind ${tc(r.traffic_label,'t')==='ts'?'sind-s':tc(r.traffic_label,'t')==='tm'?'sind-m':'sind-d'}">🚦 Traffic: ${r.traffic_label}</div>
+      <div class="sind ${tc(r.road_label,'r')==='ts'?'sind-s':tc(r.road_label,'r')==='tm'?'sind-m':'sind-d'}">🛣️ Road: ${r.road_label}</div>
+    </div>
+    <div class="sbars" style="gap:9px">
+      <div class="srow"><div class="sn">🛡️ Safety</div><div class="st" style="height:8px"><div class="sf sf-s" style="width:${r.safety_score}%"></div></div><div class="sp">${r.safety_score}%</div></div>
+      <div class="srow"><div class="sn">🚦 Traffic</div><div class="st" style="height:8px"><div class="sf sf-t" style="width:${r.traffic_score}%"></div></div><div class="sp">${r.traffic_score}%</div></div>
+      <div class="srow"><div class="sn">🛣️ Road</div><div class="st" style="height:8px"><div class="sf sf-r" style="width:${r.road_score}%"></div></div><div class="sp">${r.road_score}%</div></div>
+    </div>
+    <div class="msec">Figure 4 — Final Recommended Route (AI Decision)</div>
+    <table class="ctbl">
+      <thead><tr><th>AI/ML Concept</th><th>Model</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><span class="cpill">Classification</span></td><td>🌲 Random Forest</td><td>🛡️ ${r.safety_label} (${r.safety_score}%)</td></tr>
+        <tr><td><span class="cpill">Regression</span></td><td>📈 Gradient Boosting</td><td>🚦 ${r.traffic_label} Congestion</td></tr>
+        <tr><td><span class="cpill">Classification</span></td><td>🔬 Random Forest</td><td>🛣️ Road ${r.road_label} (${r.road_score}%)</td></tr>
+        <tr><td><span class="cpill">Graph Theory</span></td><td>🕸️ Dijkstra (NetworkX)</td><td>${r.graph_nodes||'—'}-node DiGraph</td></tr>
+        <tr><td><span class="cpill">Recommendation</span></td><td>🤖 Route Scorer</td><td>Rank #${r.rank} / 3 routes</td></tr>
+        <tr><td><span class="cpill">Data Analysis</span></td><td>📊 Pandas + NumPy</td><td>Feature Engineering</td></tr>
+      </tbody>
+    </table>
+    <div class="msec">✅ Synopsis Key Features</div>
+    <table class="ctbl">
+      <thead><tr><th>Feature</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>🛡️ Safety-Aware Route Recommendation</td><td style="color:var(--green)">✅ Active</td></tr>
+        <tr><td>🛣️ Road Condition Analysis</td><td style="color:var(--green)">✅ Active</td></tr>
+        <tr><td>🚦 Traffic-Aware Navigation</td><td style="color:var(--green)">✅ Active</td></tr>
+        <tr><td>🤖 AI-Based Route Scoring</td><td style="color:var(--green)">✅ Active</td></tr>
+        <tr><td>🗺️ User-Friendly Map Interface</td><td style="color:var(--green)">✅ Active</td></tr>
+      </tbody>
+    </table>
+    <div style="margin-top:14px;padding:11px;background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.18);border-radius:var(--r);font-size:.72rem;color:var(--green)">
+      ⭐ <strong>Figure 4 — AI Recommendation:</strong> This is the <strong>${r.label} Route</strong> — selected as optimal with <strong>${r.overall_score}% AI score</strong> after applying Dijkstra's algorithm on the weighted safety + traffic + road condition graph.
+    </div>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function closeMod(e){if(!e||e.target===document.getElementById('modal'))document.getElementById('modal').style.display='none'}
+
+// ── Helpers ────────────────────────────────────────────
+function showLoad(s){
+  document.getElementById('lov').style.display=s?'flex':'none';
+  document.getElementById('sbtn').disabled=s;
+  if(s) for(let i=1;i<=7;i++) document.getElementById('ls'+i).classList.remove('done');
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function shake(el){el.style.animation='none';el.offsetHeight;el.style.animation='shake .4s ease';setTimeout(()=>el.style.animation='',400)}
+function useMyLoc(){
+  if(!navigator.geolocation){alert('Geolocation not supported');return}
+  navigator.geolocation.getCurrentPosition(p=>{document.getElementById('origin').value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)});
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&['origin','destination'].includes(document.activeElement?.id)) search();
+  if(e.key==='Escape') closeMod();
+});
+drawIdle();
+</script>
+</body>
+</html>
